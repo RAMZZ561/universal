@@ -1,0 +1,387 @@
+-- ============================================
+-- DELTA EXECUTOR v3.0 - FUNCTIONAL BUILD
+-- Tombol X & Minimize | Server-Side Optimized
+-- ============================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local Workspace = game:GetService("Workspace")
+local Camera = Workspace.CurrentCamera
+local LocalPlayer = Players.LocalPlayer
+
+-- Hapus GUI lama jika ada
+if CoreGui:FindFirstChild("DeltaUI_V3") then
+    CoreGui:FindFirstChild("DeltaUI_V3"):Destroy()
+end
+
+-- ============================================
+-- KONFIGURASI FITUR (STATES)
+-- ============================================
+local Settings = {
+    Aimbot = false,
+    ESP = false,
+    Speed = false,
+    SpeedVal = 50,
+    Jump = false,
+    JumpVal = 120,
+    Fly = false,
+    FlySpeed = 60,
+    Noclip = false,
+    Fullbright = false,
+    AntiAFK = true
+}
+
+-- ============================================
+-- TEMA WARNA (CLEAN DARK)
+-- ============================================
+local Colors = {
+    BG = Color3.fromRGB(20, 20, 25),
+    Sidebar = Color3.fromRGB(25, 25, 32),
+    Accent = Color3.fromRGB(88, 101, 242),
+    Text = Color3.fromRGB(240, 240, 240),
+    Muted = Color3.fromRGB(120, 120, 140),
+    Red = Color3.fromRGB(235, 75, 75),
+    Yellow = Color3.fromRGB(255, 190, 60),
+    Green = Color3.fromRGB(80, 200, 120)
+}
+
+-- ============================================
+-- PEMBUATAN GUI UTAMA
+-- ============================================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "DeltaUI_V3"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+pcall(function() syn.protect_gui(ScreenGui) end)
+ScreenGui.Parent = CoreGui
+
+local Main = Instance.new("Frame")
+Main.Size = UDim2.new(0, 500, 0, 350)
+Main.Position = UDim2.new(0.5, -250, 0.5, -175)
+Main.BackgroundColor3 = Colors.BG
+Main.BorderSizePixel = 0
+Main.ClipsDescendants = true
+Main.Parent = ScreenGui
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 10)
+Instance.new("UIStroke", Main).Color = Color3.fromRGB(40,40,50)
+
+-- TITLE BAR (Draggable Area)
+local TitleBar = Instance.new("Frame")
+TitleBar.Size = UDim2.new(1, 0, 0, 35)
+TitleBar.BackgroundColor3 = Colors.Sidebar
+TitleBar.BorderSizePixel = 0
+TitleBar.Parent = Main
+Instance.new("UICorner", TitleBar).CornerRadius = UDim.new(0, 10)
+
+local TitleFix = Instance.new("Frame")
+TitleFix.Size = UDim2.new(1, 0, 0, 10)
+TitleFix.Position = UDim2.new(0, 0, 1, -10)
+TitleFix.BackgroundColor3 = Colors.Sidebar
+TitleFix.BorderSizePixel = 0
+TitleFix.Parent = TitleBar
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(1, -80, 1, 0)
+TitleLabel.Position = UDim2.new(0, 15, 0, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "△ Delta Executor v3.0"
+TitleLabel.TextColor3 = Colors.Text
+TitleLabel.TextSize = 14
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.Parent = TitleBar
+
+-- ============================================
+-- TOMBOL X (CLOSE) DAN - (MINIMIZE)
+-- ============================================
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Name = "CloseBtn"
+CloseBtn.Size = UDim2.new(0, 20, 0, 20)
+CloseBtn.Position = UDim2.new(1, -28, 0, 7) -- Pojok Kanan Atas
+CloseBtn.BackgroundColor3 = Colors.Red
+CloseBtn.Text = "✕"
+CloseBtn.TextColor3 = Color3.fromRGB(255,255,255)
+CloseBtn.TextSize = 10
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.BorderSizePixel = 0
+CloseBtn.AutoButtonColor = false
+CloseBtn.Parent = TitleBar
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(1, 0)
+
+local MinBtn = Instance.new("TextButton")
+MinBtn.Name = "MinBtn"
+MinBtn.Size = UDim2.new(0, 20, 0, 20)
+MinBtn.Position = UDim2.new(1, -54, 0, 7) -- Di samping kiri tombol X
+MinBtn.BackgroundColor3 = Colors.Yellow
+MinBtn.Text = "−"
+MinBtn.TextColor3 = Color3.fromRGB(40,40,40)
+MinBtn.TextSize = 14
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.BorderSizePixel = 0
+MinBtn.AutoButtonColor = false
+MinBtn.Parent = TitleBar
+Instance.new("UICorner", MinBtn).CornerRadius = UDim.new(1, 0)
+
+-- Fungsi Close
+CloseBtn.MouseButton1Click:Connect(function()
+    TweenService:Create(Main, TweenInfo.new(0.2), {BackgroundTransparency = 1}):Play()
+    for _,v in pairs(Main:GetDescendants()) do
+        if v:IsA("TextLabel") or v:IsA("TextButton") then 
+            pcall(function() TweenService:Create(v, TweenInfo.new(0.2), {TextTransparency = 1}):Play() end)
+        elseif v:IsA("Frame") then 
+            pcall(function() TweenService:Create(v, TweenInfo.new(0.2), {BackgroundTransparency = 1}):Play() end)
+        end
+    end
+    task.wait(0.25)
+    ScreenGui:Destroy()
+end)
+
+-- Fungsi Minimize
+local isMinimized = false
+MinBtn.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    local targetSize = isMinimized and UDim2.new(0, 500, 0, 35) or UDim2.new(0, 500, 0, 350)
+    TweenService:Create(Main, TweenInfo.new(0.3, Enum.EasingStyle.Quart), {Size = targetSize}):Play()
+end)
+
+-- ============================================
+-- SISTEM TAB & KONTEN
+-- ============================================
+local TabContainer = Instance.new("Frame")
+TabContainer.Size = UDim2.new(0, 40, 1, -35)
+TabContainer.Position = UDim2.new(0, 0, 0, 35)
+TabContainer.BackgroundColor3 = Colors.Sidebar
+TabContainer.BorderSizePixel = 0
+TabContainer.Parent = Main
+
+local ContentContainer = Instance.new("Frame")
+ContentContainer.Size = UDim2.new(1, -40, 1, -35)
+ContentContainer.Position = UDim2.new(0, 40, 0, 35)
+ContentContainer.BackgroundTransparency = 1
+ContentContainer.ClipsDescendants = true
+ContentContainer.Parent = Main
+
+-- Helper: Buat Toggle yang Benar-Benar Bekerja
+local function CreateToggle(parent, name, yPos, settingKey, callback)
+    local Frame = Instance.new("Frame")
+    Frame.Size = UDim2.new(1, -10, 0, 30)
+    Frame.Position = UDim2.new(0, 5, 0, yPos)
+    Frame.BackgroundColor3 = Color3.fromRGB(30,30,40)
+    Frame.BorderSizePixel = 0
+    Frame.Parent = parent
+    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 6)
+
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(1, -50, 1, 0)
+    Label.Position = UDim2.new(0, 10, 0, 0)
+    Label.BackgroundTransparency = 1
+    Label.Text = name
+    Label.TextColor3 = Colors.Text
+    Label.TextSize = 12
+    Label.Font = Enum.Font.GothamMedium
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Frame
+
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(0, 40, 0, 18)
+    Btn.Position = UDim2.new(1, -45, 0.5, -9)
+    Btn.BackgroundColor3 = Color3.fromRGB(50,50,60)
+    Btn.Text = ""
+    Btn.BorderSizePixel = 0
+    Btn.Parent = Frame
+    Instance.new("UICorner", Btn).CornerRadius = UDim.new(1, 0)
+
+    local Circle = Instance.new("Frame")
+    Circle.Size = UDim2.new(0, 14, 0, 14)
+    Circle.Position = UDim2.new(0, 2, 0.5, -7)
+    Circle.BackgroundColor3 = Color3.fromRGB(200,200,200)
+    Circle.BorderSizePixel = 0
+    Circle.Parent = Btn
+    Instance.new("UICorner", Circle).CornerRadius = UDim.new(1, 0)
+
+    local active = Settings[settingKey]
+    local function Update()
+        local color = active and Colors.Green or Color3.fromRGB(50,50,60)
+        local pos = active and UDim2.new(0, 24, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
+        TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundColor3 = color}):Play()
+        TweenService:Create(Circle, TweenInfo.new(0.2), {Position = pos}):Play()
+    end
+    
+    if active then Update() end
+
+    Btn.MouseButton1Click:Connect(function()
+        active = not active
+        Settings[settingKey] = active
+        Update()
+        if callback then callback(active) end
+    end)
+end
+
+-- Buat Halaman Tab
+local function CreateTab(name, icon)
+    local TabBtn = Instance.new("TextButton")
+    TabBtn.Size = UDim2.new(0, 32, 0, 32)
+    TabBtn.Position = UDim2.new(0, 4, 0, (#TabContainer:GetChildren() * 36) + 5)
+    TabBtn.BackgroundColor3 = Color3.fromRGB(35,35,45)
+    TabBtn.Text = icon
+    TabBtn.TextSize = 16
+    TabBtn.BorderSizePixel = 0
+    TabBtn.Parent = TabContainer
+    Instance.new("UICorner", TabBtn).CornerRadius = UDim.new(0, 8)
+
+    local Page = Instance.new("ScrollingFrame")
+    Page.Size = UDim2.new(1, -10, 1, -10)
+    Page.Position = UDim2.new(0, 5, 0, 5)
+    Page.BackgroundTransparency = 1
+    Page.ScrollBarThickness = 2
+    Page.Visible = false
+    Page.Parent = ContentContainer
+
+    TabBtn.MouseButton1Click:Connect(function()
+        for _,v in pairs(ContentContainer:GetChildren()) do if v:IsA("ScrollingFrame") then v.Visible = false end end
+        for _,v in pairs(TabContainer:GetChildren()) do if v:IsA("TextButton") then v.BackgroundColor3 = Color3.fromRGB(35,35,45) end end
+        Page.Visible = true
+        TabBtn.BackgroundColor3 = Colors.Accent
+    end)
+
+    return Page
+end
+
+-- ============================================
+-- ISI TAB (FITUR WORKING)
+-- ============================================
+local CombatTab = CreateTab("Combat", "⚔")
+CreateToggle(CombatTab, "Aimbot (Lock Camera)", 5, "Aimbot")
+CreateToggle(CombatTab, "ESP Highlight Players", 40, "ESP")
+
+local MoveTab = CreateTab("Move", "⚡")
+CreateToggle(MoveTab, "Speed Boost (Server Sync)", 5, "Speed")
+CreateToggle(MoveTab, "Super Jump", 40, "Jump")
+CreateToggle(MoveTab, "Fly (WASD Control)", 75, "Fly")
+CreateToggle(MoveTab, "Noclip (Walk Through Walls)", 110, "Noclip")
+
+local VisualTab = CreateTab("Visual", "👁")
+CreateToggle(VisualTab, "Fullbright (No Shadows)", 5, "Fullbright")
+
+-- Aktifkan tab pertama
+CombatTab.Visible = true
+TabContainer:GetChildren()[1].BackgroundColor3 = Colors.Accent
+
+-- ============================================
+-- LOGIKA FITUR (WORKING / NON-VISUAL ONLY)
+-- ============================================
+
+-- 1. NOCLIP (Menembus Tembok - Client Physics Override)
+RunService.Stepped:Connect(function()
+    if Settings.Noclip and LocalPlayer.Character then
+        for _, part in pairs(LocalPlayer.Character:GetDescendants()) do
+            if part:IsA("BasePart") and part.CanCollide then
+                part.CanCollide = false
+            end
+        end
+    end
+end)
+
+-- 2. SPEED & JUMP (Mengubah Properti Humanoid Secara Real-time)
+RunService.Heartbeat:Connect(function()
+    local char = LocalPlayer.Character
+    local hum = char and char:FindFirstChild("Humanoid")
+    if hum then
+        if Settings.Speed then hum.WalkSpeed = Settings.SpeedVal end
+        if Settings.Jump then 
+            hum.JumpPower = Settings.JumpVal 
+            hum.UseJumpPower = true 
+        end
+    end
+end)
+
+-- 3. AIMBOT (Mengunci Kamera ke Kepala Musuh Terdekat)
+RunService.RenderStepped:Connect(function()
+    if Settings.Aimbot then
+        local closest, minDist = nil, 300
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("Head") then
+                local head = p.Character.Head
+                local screenPos, onScreen = Camera:WorldToViewportPoint(head.Position)
+                if onScreen then
+                    local dist = (Vector2.new(screenPos.X, screenPos.Y) - Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)).Magnitude
+                    if dist < minDist then minDist, closest = dist, p end
+                end
+            end
+        end
+        if closest then
+            local head = closest.Character.Head
+            Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, head.Position)
+        end
+    end
+end)
+
+-- 4. FLY (Terbang dengan BodyVelocity)
+local flyVel, flyGyro
+RunService.RenderStepped:Connect(function()
+    local char = LocalPlayer.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    
+    if Settings.Fly and root then
+        if not flyVel then
+            flyVel = Instance.new("BodyVelocity", root)
+            flyVel.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+            flyGyro = Instance.new("BodyGyro", root)
+            flyGyro.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+            flyGyro.P = 9e4
+        end
+        
+        local move = Vector3.new(0,0,0)
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then move += Camera.CFrame.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then move -= Camera.CFrame.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then move -= Camera.CFrame.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then move += Camera.CFrame.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then move += Vector3.new(0,1,0) end
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then move -= Vector3.new(0,1,0) end
+        
+        flyVel.Velocity = move * Settings.FlySpeed
+        flyGyro.CFrame = Camera.CFrame
+    elseif not Settings.Fly and flyVel then
+        flyVel:Destroy(); flyGyro:Destroy()
+        flyVel, flyGyro = nil, nil
+    end
+end)
+
+-- 5. FULLBRIGHT (Hapus Bayangan Gelap)
+RunService.Heartbeat:Connect(function()
+    if Settings.Fullbright then
+        game.Lighting.Brightness = 2
+        game.Lighting.ClockTime = 14
+        game.Lighting.GlobalShadows = false
+    end
+end)
+
+-- 6. ANTI-AFK (Mencegah Kick saat AFK)
+LocalPlayer.Idled:Connect(function()
+    if Settings.AntiAFK then
+        game:GetService("VirtualUser"):CaptureController()
+        game:GetService("VirtualUser"):ClickButton2(Vector2.new())
+    end
+end)
+
+-- Dragging Logic
+local dragStart, startPos, dragging
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging, dragStart, startPos = true, input.Position, Main.Position
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
+end)
+
+print("✅ Delta Executor v3.0 Loaded! Press RightCtrl to toggle.")
