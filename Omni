@@ -1,0 +1,687 @@
+-- ============================================
+-- DELTA EXECUTOR v5.0 MAXIMUM OVERDRIVE
+-- 3-Button Aimbot | 3-Button ESP | Massive Features
+-- ============================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local Workspace = game:GetService("Workspace")
+local Camera = Workspace.CurrentCamera
+local LocalPlayer = Players.LocalPlayer
+
+if CoreGui:FindFirstChild("DeltaUI_V5") then CoreGui:FindFirstChild("DeltaUI_V5"):Destroy() end
+
+-- ============================================
+-- CONFIGURATION
+-- ============================================
+local Config = {
+    -- Combat
+    AimbotLegit = false,
+    AimbotNormal = false,
+    AimbotRage = false,
+    Triggerbot = false,
+    AutoClicker = false,
+    
+    -- ESP
+    ESPBox = false,
+    ESPLine = false,
+    ESPSkeleton = false,
+    ESPHealthBar = false,
+    ESPDistance = false,
+    ESPName = false,
+    
+    -- Movement
+    Speed = false, SpeedVal = 60,
+    Jump = false, JumpVal = 130,
+    Fly = false, FlySpeed = 80,
+    Noclip = false,
+    InfJump = false,
+    TeleportToMouse = false,
+    
+    -- Visuals
+    Fullbright = false,
+    NoFog = false,
+    Crosshair = false,
+    FOVChanger = false, FOVVal = 100,
+    TimeChanger = false, TimeVal = 14,
+    
+    -- Misc
+    AntiAFK = true,
+    ServerHop = false,
+    Rejoin = false,
+    CopyUserID = false
+}
+
+local StartTime = os.time()
+
+-- ============================================
+-- THEME
+-- ============================================
+local T = {
+    BG = Color3.fromRGB(15, 15, 20),
+    Side = Color3.fromRGB(20, 20, 28),
+    Elem = Color3.fromRGB(28, 28, 38),
+    Acc = Color3.fromRGB(88, 101, 242),
+    AccH = Color3.fromRGB(110, 125, 255),
+    Txt = Color3.fromRGB(245, 245, 250),
+    Mut = Color3.fromRGB(120, 120, 145),
+    Red = Color3.fromRGB(235, 75, 75),
+    Yel = Color3.fromRGB(255, 190, 60),
+    Grn = Color3.fromRGB(80, 200, 120),
+    Brd = Color3.fromRGB(40, 40, 55)
+}
+
+-- ============================================
+-- MAIN GUI
+-- ============================================
+local SG = Instance.new("ScreenGui")
+SG.Name = "DeltaUI_V5"
+SG.ResetOnSpawn = false
+SG.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+pcall(function() syn.protect_gui(SG) end)
+SG.Parent = CoreGui
+
+local Main = Instance.new("Frame")
+Main.Size = UDim2.new(0, 580, 0, 420)
+Main.Position = UDim2.new(0.5, -290, 0.5, -210)
+Main.BackgroundColor3 = T.BG
+Main.BorderSizePixel = 0
+Main.ClipsDescendants = true
+Main.Parent = SG
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 10)
+Instance.new("UIStroke", Main).Color = T.Brd
+
+-- TITLE BAR + DRAG
+local TB = Instance.new("Frame")
+TB.Size = UDim2.new(1, 0, 0, 38)
+TB.BackgroundColor3 = T.Side
+TB.BorderSizePixel = 0
+TB.Parent = Main
+Instance.new("UICorner", TB).CornerRadius = UDim.new(0, 10)
+local TF = Instance.new("Frame")
+TF.Size = UDim2.new(1, 0, 0, 10); TF.Position = UDim2.new(0,0,1,-10)
+TF.BackgroundColor3 = T.Side; TF.BorderSizePixel = 0; TF.Parent = TB
+
+local TL = Instance.new("TextLabel")
+TL.Size = UDim2.new(1, -100, 1, 0); TL.Position = UDim2.new(0, 15, 0, 0)
+TL.BackgroundTransparency = 1; TL.Text = "△ Delta v5.0 MAX"
+TL.TextColor3 = T.Txt; TL.TextSize = 14; TL.Font = Enum.Font.GothamBold
+TL.TextXAlignment = Enum.TextXAlignment.Left; TL.Parent = TB
+
+-- X Button
+local XB = Instance.new("TextButton")
+XB.Size = UDim2.new(0, 20, 0, 20); XB.Position = UDim2.new(1, -28, 0, 9)
+XB.BackgroundColor3 = T.Red; XB.Text = "✕"; XB.TextColor3 = Color3.new(1,1,1)
+XB.TextSize = 10; XB.Font = Enum.Font.GothamBold; XB.BorderSizePixel = 0
+XB.AutoButtonColor = false; XB.Parent = TB
+Instance.new("UICorner", XB).CornerRadius = UDim.new(1, 0)
+
+-- - Button
+local MB = Instance.new("TextButton")
+MB.Size = UDim2.new(0, 20, 0, 20); MB.Position = UDim2.new(1, -54, 0, 9)
+MB.BackgroundColor3 = T.Yel; MB.Text = "−"; MB.TextColor3 = Color3.fromRGB(40,40,40)
+MB.TextSize = 14; MB.Font = Enum.Font.GothamBold; MB.BorderSizePixel = 0
+MB.AutoButtonColor = false; MB.Parent = TB
+Instance.new("UICorner", MB).CornerRadius = UDim.new(1, 0)
+
+XB.MouseButton1Click:Connect(function()
+    TweenService:Create(Main, TweenInfo.new(0.2), {BackgroundTransparency = 1}):Play()
+    for _,v in pairs(Main:GetDescendants()) do
+        if v:IsA("TextLabel") or v:IsA("TextButton") then pcall(function() TweenService:Create(v, TweenInfo.new(0.2), {TextTransparency = 1}):Play() end)
+        elseif v:IsA("Frame") then pcall(function() TweenService:Create(v, TweenInfo.new(0.2), {BackgroundTransparency = 1}):Play() end)
+    end
+    task.wait(0.25); SG:Destroy()
+end)
+
+local isMin = false
+MB.MouseButton1Click:Connect(function()
+    isMin = not isMin
+    TweenService:Create(Main, TweenInfo.new(0.3, Enum.EasingStyle.Quart), {
+        Size = isMin and UDim2.new(0, 580, 0, 38) or UDim2.new(0, 580, 0, 420)
+    }):Play()
+end)
+
+-- Dragging
+local drag, dI, dS, sP
+TB.InputBegan:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 then
+        drag, dS, sP = true, i.Position, Main.Position
+        i.Changed:Connect(function() if i.UserInputState == Enum.UserInputState.End then drag = false end end)
+    end
+end)
+TB.InputChanged:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseMovement then dI = i end end)
+UserInputService.InputChanged:Connect(function(i)
+    if i == dI and drag then
+        local d = i.Position - dS
+        Main.Position = UDim2.new(sP.X.Scale, sP.X.Offset + d.X, sP.Y.Scale, sP.Y.Offset + d.Y)
+    end
+end)
+
+-- ============================================
+-- SIDEBAR & CONTENT
+-- ============================================
+local SB = Instance.new("Frame")
+SB.Size = UDim2.new(0, 48, 1, -38); SB.Position = UDim2.new(0, 0, 0, 38)
+SB.BackgroundColor3 = T.Side; SB.BorderSizePixel = 0; SB.Parent = Main
+
+local CT = Instance.new("Frame")
+CT.Size = UDim2.new(1, -48, 1, -38); CT.Position = UDim2.new(0, 48, 0, 38)
+CT.BackgroundTransparency = 1; CT.ClipsDescendants = true; CT.Parent = Main
+
+-- Tab Creator
+local function CreateTab(name, icon, order)
+    local B = Instance.new("TextButton")
+    B.Size = UDim2.new(0, 36, 0, 36); B.Position = UDim2.new(0, 6, 0, (order * 42) + 8)
+    B.BackgroundColor3 = T.Elem; B.Text = icon; B.TextSize = 16
+    B.BorderSizePixel = 0; B.AutoButtonColor = false; B.Parent = SB
+    Instance.new("UICorner", B).CornerRadius = UDim.new(0, 8)
+
+    local P = Instance.new("ScrollingFrame")
+    P.Size = UDim2.new(1, -10, 1, -10); P.Position = UDim2.new(0, 5, 0, 5)
+    P.BackgroundTransparency = 1; P.ScrollBarThickness = 2
+    P.ScrollBarImageColor3 = T.Acc; P.Visible = false; P.Parent = CT
+    Instance.new("UIListLayout", P).Padding = UDim.new(0, 4)
+    Instance.new("UIListLayout", P).SortOrder = Enum.SortOrder.LayoutOrder
+    local Pad = Instance.new("UIPadding", P)
+    Pad.PaddingTop = UDim.new(0, 5); Pad.PaddingLeft = UDim.new(0, 5); Pad.PaddingRight = UDim.new(0, 5)
+
+    B.MouseButton1Click:Connect(function()
+        for _,v in pairs(CT:GetChildren()) do if v:IsA("ScrollingFrame") then v.Visible = false end end
+        for _,v in pairs(SB:GetChildren()) do if v:IsA("TextButton") then v.BackgroundColor3 = T.Elem end end
+        P.Visible = true; B.BackgroundColor3 = T.Acc
+    end)
+    return P
+end
+
+-- Section Creator
+local function CreateSection(parent, title, order)
+    local S = Instance.new("Frame")
+    S.Size = UDim2.new(1, 0, 0, 28); S.BackgroundColor3 = T.Side
+    S.BorderSizePixel = 0; S.LayoutOrder = order; S.Parent = parent
+    Instance.new("UICorner", S).CornerRadius = UDim.new(0, 6)
+    local L = Instance.new("TextLabel")
+    L.Size = UDim2.new(1, -15, 1, 0); L.Position = UDim2.new(0, 10, 0, 0)
+    L.BackgroundTransparency = 1; L.Text = title; L.TextColor3 = T.Mut
+    L.TextSize = 10; L.Font = Enum.Font.GothamBold
+    L.TextXAlignment = Enum.TextXAlignment.Left; L.Parent = S
+    
+    local C = Instance.new("Frame")
+    C.Name = "Content"; C.Size = UDim2.new(1, -10, 0, 0); C.Position = UDim2.new(0, 5, 0, 28)
+    C.BackgroundTransparency = 1; C.AutomaticSize = Enum.AutomaticSize.Y; C.Parent = S
+    Instance.new("UIListLayout", C).Padding = UDim.new(0, 3)
+    Instance.new("UIListLayout", C).SortOrder = Enum.SortOrder.LayoutOrder
+    local CP = Instance.new("UIPadding", C); CP.PaddingBottom = UDim.new(0, 6)
+    return C
+end
+
+-- Toggle Creator
+local function CreateToggle(parent, text, key, order)
+    local F = Instance.new("Frame")
+    F.Size = UDim2.new(1, 0, 0, 30); F.BackgroundColor3 = T.Elem
+    F.BorderSizePixel = 0; F.LayoutOrder = order; F.Parent = parent
+    Instance.new("UICorner", F).CornerRadius = UDim.new(0, 5)
+
+    local L = Instance.new("TextLabel")
+    L.Size = UDim2.new(1, -50, 1, 0); L.Position = UDim2.new(0, 10, 0, 0)
+    L.BackgroundTransparency = 1; L.Text = text; L.TextColor3 = T.Txt
+    L.TextSize = 11; L.Font = Enum.Font.GothamMedium
+    L.TextXAlignment = Enum.TextXAlignment.Left; L.Parent = F
+
+    local Bg = Instance.new("Frame")
+    Bg.Size = UDim2.new(0, 34, 0, 16); Bg.Position = UDim2.new(1, -44, 0.5, -8)
+    Bg.BackgroundColor3 = Color3.fromRGB(45,45,55); Bg.BorderSizePixel = 0; Bg.Parent = F
+    Instance.new("UICorner", Bg).CornerRadius = UDim.new(1, 0)
+
+    local Ci = Instance.new("Frame")
+    Ci.Size = UDim2.new(0, 12, 0, 12); Ci.Position = UDim2.new(0, 2, 0.5, -6)
+    Ci.BackgroundColor3 = Color3.fromRGB(180,180,180); Ci.BorderSizePixel = 0; Ci.Parent = Bg
+    Instance.new("UICorner", Ci).CornerRadius = UDim.new(1, 0)
+
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(1, 0, 1, 0); Btn.BackgroundTransparency = 1; Btn.Text = ""; Btn.Parent = F
+
+    local active = Config[key]
+    local function Upd()
+        TweenService:Create(Bg, TweenInfo.new(0.2), {BackgroundColor3 = active and T.Grn or Color3.fromRGB(45,45,55)}):Play()
+        TweenService:Create(Ci, TweenInfo.new(0.2), {Position = active and UDim2.new(0, 20, 0.5, -6) or UDim2.new(0, 2, 0.5, -6)}):Play()
+    end
+    if active then Upd() end
+    Btn.MouseButton1Click:Connect(function() active = not active; Config[key] = active; Upd() end)
+end
+
+-- 3-Button Selector (For Aimbot & ESP Modes)
+local function Create3BtnSelector(parent, label, keys, order)
+    local F = Instance.new("Frame")
+    F.Size = UDim2.new(1, 0, 0, 36); F.BackgroundColor3 = T.Elem
+    F.BorderSizePixel = 0; F.LayoutOrder = order; F.Parent = parent
+    Instance.new("UICorner", F).CornerRadius = UDim.new(0, 5)
+
+    local L = Instance.new("TextLabel")
+    L.Size = UDim2.new(0.35, -5, 1, 0); L.Position = UDim2.new(0, 8, 0, 0)
+    L.BackgroundTransparency = 1; L.Text = label; L.TextColor3 = T.Txt
+    L.TextSize = 11; L.Font = Enum.Font.GothamMedium
+    L.TextXAlignment = Enum.TextXAlignment.Left; L.Parent = F
+
+    local Container = Instance.new("Frame")
+    Container.Size = UDim2.new(0.65, -10, 0, 24); Container.Position = UDim2.new(0.35, 5, 0.5, -12)
+    Container.BackgroundTransparency = 1; Container.Parent = F
+    Instance.new("UIListLayout", Container).FillDirection = Enum.FillDirection.Horizontal
+    Instance.new("UIListLayout", Container).Padding = UDim.new(0, 3)
+
+    local btns = {}
+    for i, key in ipairs(keys) do
+        local B = Instance.new("TextButton")
+        B.Size = UDim2.new(1/3, -2, 1, 0)
+        B.BackgroundColor3 = Config[key] and T.Acc or Color3.fromRGB(40,40,50)
+        B.Text = key:gsub("Aimbot", ""):gsub("ESP", "")
+        if B.Text == "" then B.Text = key end
+        B.TextColor3 = T.Txt; B.TextSize = 9; B.Font = Enum.Font.GothamBold
+        B.BorderSizePixel = 0; B.AutoButtonColor = false; B.Parent = Container
+        Instance.new("UICorner", B).CornerRadius = UDim.new(0, 4)
+        btns[key] = B
+
+        B.MouseButton1Click:Connect(function()
+            -- Turn off others in same group
+            for k, b in pairs(btns) do
+                Config[k] = false
+                TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(40,40,50)}):Play()
+            end
+            -- Enable clicked
+            Config[key] = true
+            TweenService:Create(B, TweenInfo.new(0.15), {BackgroundColor3 = T.Acc}):Play()
+        end)
+    end
+end
+
+-- Action Button
+local function CreateActionBtn(parent, text, order, callback)
+    local B = Instance.new("TextButton")
+    B.Size = UDim2.new(1, 0, 0, 30); B.BackgroundColor3 = T.Acc
+    B.BorderSizePixel = 0; B.LayoutOrder = order; B.Text = text
+    B.TextColor3 = T.Txt; B.TextSize = 11; B.Font = Enum.Font.GothamBold
+    B.AutoButtonColor = false; B.Parent = parent
+    Instance.new("UICorner", B).CornerRadius = UDim.new(0, 5)
+    B.MouseEnter:Connect(function() TweenService:Create(B, TweenInfo.new(0.15), {BackgroundColor3 = T.AccH}):Play() end)
+    B.MouseLeave:Connect(function() TweenService:Create(B, TweenInfo.new(0.15), {BackgroundColor3 = T.Acc}):Play() end)
+    B.MouseButton1Click:Connect(function()
+        TweenService:Create(B, TweenInfo.new(0.08), {Size = UDim2.new(1, -4, 0, 28)}):Play()
+        task.wait(0.08)
+        TweenService:Create(B, TweenInfo.new(0.08), {Size = UDim2.new(1, 0, 0, 30)}):Play()
+        if callback then callback() end
+    end)
+end
+
+-- ============================================
+-- BUILD TABS
+-- ============================================
+
+-- DASHBOARD
+local DashTab = CreateTab("Home", "🏠", 0)
+local DF = Instance.new("Frame")
+DF.Size = UDim2.new(1, 0, 0, 130); DF.BackgroundColor3 = T.Elem
+DF.BorderSizePixel = 0; DF.LayoutOrder = 1; DF.Parent = DashTab
+Instance.new("UICorner", DF).CornerRadius = UDim.new(0, 8)
+
+local Av = Instance.new("ImageLabel")
+Av.Size = UDim2.new(0, 65, 0, 65); Av.Position = UDim2.new(0, 15, 0.5, -32)
+Av.BackgroundColor3 = T.BG; Av.BorderSizePixel = 0
+Av.Image = Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+Av.Parent = DF; Instance.new("UICorner", Av).CornerRadius = UDim.new(1, 0)
+
+local InfoLabels = {
+    {T = "👤 " .. LocalPlayer.Name, Y = 15},
+    {T = "📦 Version: v5.0 MAX", Y = 35},
+    {T = "⏱ Runtime: 00:00", Y = 55, N = "RT"},
+    {T = "🎮 PlaceID: " .. tostring(game.PlaceId), Y = 75},
+    {T = "🌐 JobID: " .. string.sub(tostring(game.JobId), 1, 12) .. "...", Y = 95}
+}
+for _, d in ipairs(InfoLabels) do
+    local L = Instance.new("TextLabel")
+    L.Name = d.N or ""; L.Size = UDim2.new(1, -95, 0, 18)
+    L.Position = UDim2.new(0, 90, 0, d.Y); L.BackgroundTransparency = 1
+    L.Text = d.T; L.TextColor3 = T.Mut; L.TextSize = 11
+    L.Font = Enum.Font.GothamMedium; L.TextXAlignment = Enum.TextXAlignment.Left; L.Parent = DF
+end
+
+task.spawn(function()
+    while SG and SG.Parent do
+        local e = os.time() - StartTime
+        local rl = DF:FindFirstChild("RT")
+        if rl then rl.Text = string.format("⏱ Runtime: %02d:%02d", math.floor(e/60), e%60) end
+        task.wait(1)
+    end
+end)
+
+-- COMBAT TAB
+local CombatTab = CreateTab("Combat", "⚔", 1)
+local AimSec = CreateSection(CombatTab, "AIMBOT MODES", 1)
+Create3BtnSelector(AimSec, "Mode:", {"AimbotLegit", "AimbotNormal", "AimbotRage"}, 1)
+
+local CombSec = CreateSection(CombatTab, "COMBAT EXTRAS", 2)
+CreateToggle(CombSec, "Triggerbot (Auto-Shoot)", "Triggerbot", 1)
+CreateToggle(CombSec, "Auto Clicker", "AutoClicker", 2)
+
+-- VISUAL / ESP TAB
+local VisTab = CreateTab("Visual", "👁", 2)
+local ESPSec = CreateSection(VisTab, "ESP MODES", 1)
+Create3BtnSelector(ESPSec, "Mode:", {"ESPBox", "ESPLine", "ESPSkeleton"}, 1)
+
+local ESPExtra = CreateSection(VisTab, "ESP EXTRAS", 2)
+CreateToggle(ESPExtra, "Health Bar", "ESPHealthBar", 1)
+CreateToggle(ESPExtra, "Distance Label", "ESPDistance", 2)
+CreateToggle(ESPExtra, "Name Label", "ESPName", 3)
+
+local VisSec = CreateSection(VisTab, "VISUALS", 3)
+CreateToggle(VisSec, "Fullbright", "Fullbright", 1)
+CreateToggle(VisSec, "No Fog", "NoFog", 2)
+CreateToggle(VisSec, "Crosshair", "Crosshair", 3)
+CreateToggle(VisSec, "FOV Changer", "FOVChanger", 4)
+CreateToggle(VisSec, "Time Changer", "TimeChanger", 5)
+
+-- MOVEMENT TAB
+local MoveTab = CreateTab("Move", "⚡", 3)
+local MovSec = CreateSection(MoveTab, "MOVEMENT", 1)
+CreateToggle(MovSec, "Speed Boost", "Speed", 1)
+CreateToggle(MovSec, "Super Jump", "Jump", 2)
+CreateToggle(MovSec, "Infinite Jump", "InfJump", 3)
+
+local FlySec = CreateSection(MoveTab, "FLY & SPECIAL", 4)
+CreateToggle(FlySec, "Fly (WASD + Space/Shift)", "Fly", 1)
+CreateToggle(FlySec, "Noclip (Walk Through Walls)", "Noclip", 2)
+CreateToggle(FlySec, "Teleport to Mouse (Ctrl+Click)", "TeleportToMouse", 3)
+
+-- MISC TAB
+local MiscTab = CreateTab("Misc", "⚙", 4)
+local MiscSec = CreateSection(MiscTab, "MISCELLANEOUS", 1)
+CreateToggle(MiscSec, "Anti AFK", "AntiAFK", 1)
+
+local ActSec = CreateSection(MiscTab, "ACTIONS", 2)
+CreateActionBtn(ActSec, "🔄 Server Hop", 1, function()
+    local srv = {}
+    pcall(function()
+        for _, v in pairs(game.HttpService:JSONDecode(
+            game:HttpGet("https://games.roblox.com/v1/games/"..game.PlaceId.."/servers/Public?sortOrder=Asc&limit=100")
+        ).data) do
+            if type(v) == "table" and v.maxPlayers > v.playing then table.insert(srv, v.id) end
+        end
+    end)
+    if #srv > 0 then game:GetService("TeleportService"):TeleportToPlaceInstance(game.PlaceId, srv[math.random(1,#srv)]) end
+end)
+CreateActionBtn(ActSec, "🔁 Rejoin Server", 2, function()
+    game:GetService("TeleportService"):Teleport(game.PlaceId, LocalPlayer)
+end)
+CreateActionBtn(ActSec, "📋 Copy UserID", 3, function()
+    if setclipboard then setclipboard(tostring(LocalPlayer.UserId)) end
+end)
+CreateActionBtn(ActSec, "📍 Teleport to Spawn", 4, function()
+    local sp = Workspace:FindFirstChildWhichIsA("SpawnLocation", true)
+    if sp and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        LocalPlayer.Character.HumanoidRootPart.CFrame = sp.CFrame + Vector3.new(0,5,0)
+    end
+end)
+
+-- Set default tab
+DashTab.Visible = true
+SB:GetChildren()[1].BackgroundColor3 = T.Acc
+
+-- ============================================
+-- AIMBOT LOGIC (3 MODES)
+-- ============================================
+local function GetTarget()
+    local cl, md = nil, 500
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("Head") then
+            local h = p.Character.Head
+            local sp, os = Camera:WorldToViewportPoint(h.Position)
+            if os then
+                local d = (Vector2.new(sp.X, sp.Y) - Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)).Magnitude
+                if d < md then md, cl = d, p end
+            end
+        end
+    end
+    return cl
+end
+
+RunService.RenderStepped:Connect(function()
+    local aimActive = Config.AimbotLegit or Config.AimbotNormal or Config.AimbotRage
+    if aimActive then
+        local t = GetTarget()
+        if t and t.Character and t.Character:FindFirstChild("Head") then
+            local tc = CFrame.lookAt(Camera.CFrame.Position, t.Character.Head.Position)
+            if Config.AimbotRage then
+                Camera.CFrame = tc
+            elseif Config.AimbotNormal then
+                Camera.CFrame = Camera.CFrame:Lerp(tc, 0.5)
+            elseif Config.AimbotLegit then
+                Camera.CFrame = Camera.CFrame:Lerp(tc, 0.07)
+            end
+        end
+    end
+    
+    -- FOV Changer
+    if Config.FOVChanger then Camera.FieldOfView = Config.FOVVal end
+end)
+
+-- ============================================
+-- ESP LOGIC (3 MODES + EXTRAS)
+-- ============================================
+local ESPCache = {}
+local function ClearESP()
+    for _, o in pairs(ESPCache) do if o and o.Parent then o:Destroy() end end
+    ESPCache = {}
+end
+
+RunService.RenderStepped:Connect(function()
+    local espActive = Config.ESPBox or Config.ESPLine or Config.ESPSkeleton
+    if not espActive then
+        if #ESPCache > 0 then ClearESP() end
+        return
+    end
+    
+    ClearESP()
+    
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer and p.Character then
+            local root = p.Character:FindFirstChild("HumanoidRootPart")
+            local hum = p.Character:FindFirstChild("Humanoid")
+            local head = p.Character:FindFirstChild("Head")
+            
+            if root and hum and hum.Health > 0 then
+                -- BOX ESP
+                if Config.ESPBox then
+                    local hl = Instance.new("Highlight")
+                    hl.FillColor = T.Acc; hl.FillTransparency = 0.75
+                    hl.OutlineColor = T.Acc; hl.OutlineTransparency = 0
+                    hl.Adornee = p.Character; hl.Parent = p.Character
+                    table.insert(ESPCache, hl)
+                end
+                
+                -- LINE ESP (From bottom center of screen)
+                if Config.ESPLine then
+                    local a0 = Instance.new("Attachment", Camera)
+                    a0.Position = Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y)
+                    local a1 = Instance.new("Attachment", root)
+                    local bm = Instance.new("Beam")
+                    bm.Attachment0 = a0; bm.Attachment1 = a1
+                    bm.Color = ColorSequence.new(T.Acc)
+                    bm.Width0 = 1; bm.Width1 = 1; bm.Parent = Camera
+                    table.insert(ESPCache, a0)
+                    table.insert(ESPCache, a1)
+                    table.insert(ESPCache, bm)
+                end
+                
+                -- SKELETON ESP
+                if Config.ESPSkeleton then
+                    local hl = Instance.new("Highlight")
+                    hl.FillColor = Color3.new(0,0,0); hl.FillTransparency = 1
+                    hl.OutlineColor = T.Grn; hl.OutlineTransparency = 0
+                    hl.DepthMode = Enum.HighlightDepthMode.Occluded
+                    hl.Adornee = p.Character; hl.Parent = p.Character
+                    table.insert(ESPCache, hl)
+                end
+                
+                -- HEALTH BAR (BillboardGui)
+                if Config.ESPHealthBar then
+                    local bb = Instance.new("BillboardGui")
+                    bb.Size = UDim2.new(0, 60, 0, 6); bb.StudsOffset = Vector3.new(0, 3.5, 0)
+                    bb.AlwaysOnTop = true; bb.Adornee = root; bb.Parent = root
+                    local bg = Instance.new("Frame")
+                    bg.Size = UDim2.new(1, 0, 1, 0); bg.BackgroundColor3 = Color3.fromRGB(40,40,40)
+                    bg.BorderSizePixel = 0; bg.Parent = bb
+                    Instance.new("UICorner", bg).CornerRadius = UDim.new(1, 0)
+                    local fill = Instance.new("Frame")
+                    fill.Size = UDim2.new(math.clamp(hum.Health/hum.MaxHealth, 0, 1), 0, 1, 0)
+                    fill.BackgroundColor3 = Color3.fromRGB(80, 200, 120)
+                    fill.BorderSizePixel = 0; fill.Parent = bg
+                    Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
+                    table.insert(ESPCache, bb)
+                end
+                
+                -- NAME + DISTANCE LABEL
+                if Config.ESPName or Config.ESPDistance then
+                    local bb = Instance.new("BillboardGui")
+                    bb.Size = UDim2.new(0, 120, 0, 30); bb.StudsOffset = Vector3.new(0, 4.5, 0)
+                    bb.AlwaysOnTop = true; bb.Adornee = root; bb.Parent = root
+                    local txt = ""
+                    if Config.ESPName then txt = p.Name end
+                    if Config.ESPDistance then
+                        local lr = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                        if lr then txt = txt .. (txt ~= "" and "\n" or "") .. math.floor((root.Position - lr.Position).Magnitude) .. " studs" end
+                    end
+                    local tl = Instance.new("TextLabel")
+                    tl.Size = UDim2.new(1, 0, 1, 0); tl.BackgroundTransparency = 1
+                    tl.Text = txt; tl.TextColor3 = Color3.new(1,1,1)
+                    tl.TextSize = 10; tl.Font = Enum.Font.GothamBold
+                    tl.TextStrokeTransparency = 0.3; tl.Parent = bb
+                    table.insert(ESPCache, bb)
+                end
+            end
+        end
+    end
+end)
+
+-- ============================================
+-- MOVEMENT & VISUALS LOGIC
+-- ============================================
+
+-- Noclip
+RunService.Stepped:Connect(function()
+    if Config.Noclip and LocalPlayer.Character then
+        for _, part in pairs(LocalPlayer.Character:GetDescendants()) do
+            if part:IsA("BasePart") and part.CanCollide then part.CanCollide = false end
+        end
+    end
+end)
+
+-- Speed, Jump, InfJump
+RunService.Heartbeat:Connect(function()
+    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid")
+    if hum then
+        if Config.Speed then hum.WalkSpeed = Config.SpeedVal end
+        if Config.Jump then hum.JumpPower = Config.JumpVal; hum.UseJumpPower = true end
+    end
+end)
+
+UserInputService.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if input.KeyCode == Enum.KeyCode.Space and Config.InfJump then
+        local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid")
+        if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+    end
+    -- Teleport to Mouse (Ctrl + Click)
+    if Config.TeleportToMouse and input.UserInputType == Enum.UserInputType.MouseButton1 then
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+            local mouse = LocalPlayer:GetMouse()
+            local ray = Ray.new(mouse.UnitRay.Origin, mouse.UnitRay.Direction * 1000)
+            local hit = Workspace:FindPartOnRay(ray, LocalPlayer.Character)
+            if hit and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(hit.Position + Vector3.new(0, 3, 0))
+            end
+        end
+    end
+end)
+
+-- Fly
+local fV, fG
+RunService.RenderStepped:Connect(function()
+    local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if Config.Fly and root then
+        if not fV then
+            fV = Instance.new("BodyVelocity", root)
+            fV.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+            fG = Instance.new("BodyGyro", root)
+            fG.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+            fG.P = 9e4
+        end
+        local mv = Vector3.new(0,0,0)
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then mv += Camera.CFrame.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then mv -= Camera.CFrame.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then mv -= Camera.CFrame.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then mv += Camera.CFrame.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then mv += Vector3.new(0,1,0) end
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then mv -= Vector3.new(0,1,0) end
+        fV.Velocity = mv * Config.FlySpeed
+        fG.CFrame = Camera.CFrame
+    elseif not Config.Fly and fV then
+        fV:Destroy(); fG:Destroy(); fV, fG = nil, nil
+    end
+end)
+
+-- Fullbright & NoFog & Time
+RunService.Heartbeat:Connect(function()
+    if Config.Fullbright then
+        game.Lighting.Brightness = 2; game.Lighting.ClockTime = 14
+        game.Lighting.GlobalShadows = false
+    end
+    if Config.NoFog then
+        game.Lighting.FogEnd = 100000
+    end
+    if Config.TimeChanger then
+        game.Lighting.ClockTime = Config.TimeVal
+    end
+end)
+
+-- Crosshair
+local CH
+RunService.RenderStepped:Connect(function()
+    if Config.Crosshair and not CH then
+        CH = Instance.new("Frame")
+        CH.Size = UDim2.new(0, 16, 0, 16); CH.Position = UDim2.new(0.5, -8, 0.5, -8)
+        CH.BackgroundTransparency = 1; CH.Parent = SG
+        local l1 = Instance.new("Frame"); l1.Size = UDim2.new(0, 2, 1, 0); l1.Position = UDim2.new(0.5, -1, 0, 0)
+        l1.BackgroundColor3 = Color3.new(1,1,1); l1.BorderSizePixel = 0; l1.Parent = CH
+        local l2 = Instance.new("Frame"); l2.Size = UDim2.new(1, 0, 0, 2); l2.Position = UDim2.new(0, 0, 0.5, -1)
+        l2.BackgroundColor3 = Color3.new(1,1,1); l2.BorderSizePixel = 0; l2.Parent = CH
+        local dot = Instance.new("Frame"); dot.Size = UDim2.new(0, 4, 0, 4); dot.Position = UDim2.new(0.5, -2, 0.5, -2)
+        dot.BackgroundColor3 = T.Acc; dot.BorderSizePixel = 0; dot.Parent = CH
+        Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+    elseif not Config.Crosshair and CH then
+        CH:Destroy(); CH = nil
+    end
+end)
+
+-- Anti-AFK
+LocalPlayer.Idled:Connect(function()
+    if Config.AntiAFK then
+        game:GetService("VirtualUser"):CaptureController()
+        game:GetService("VirtualUser"):ClickButton2(Vector2.new())
+    end
+end)
+
+-- AutoClicker
+task.spawn(function()
+    while SG and SG.Parent do
+        if Config.AutoClicker then
+            pcall(function()
+                local tool = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildWhichIsA("Tool")
+                if tool then tool:Activate() end
+            end)
+        end
+        task.wait(0.1)
+    end
+end)
+
+print("✅ Delta Executor v5.0 MAXIMUM OVERDRIVE Loaded!")
